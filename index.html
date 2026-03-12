@@ -202,6 +202,14 @@
   .mission-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
   .mission-pts { font-weight: 800; font-size: 14px; color: var(--accent-gold); flex-shrink: 0; }
   .mission.done .mission-pts { color: var(--accent-teal); }
+  .mission.bonus {
+    border-left: 3px solid rgba(255,215,0,0.35);
+    background: rgba(255,215,0,0.03);
+  }
+  .mission.bonus.done {
+    border-left: 3px solid rgba(78,205,196,0.4);
+    background: var(--bg-card-done);
+  }
 
   /* Week view */
   .week-list { padding: 0 16px; }
@@ -275,15 +283,17 @@
 <script>
 // === DATA ===
 const MISSIONS = {
-  breakfast:     { label:"早餐蛋白飲",   emoji:"🥤", points:10, desc:"喝一杯蛋白飲" },
-  lunch_protein: { label:"午餐蛋白質",   emoji:"🥚", points:15, desc:"茶葉蛋/豆腐/毛豆/豆干" },
-  dinner_veggie: { label:"晚餐水煮青菜", emoji:"🥦", points:15, desc:"一大盤水煮青菜 + 豆腐/蒸蛋" },
-  water:         { label:"喝水 1500ml",  emoji:"💧", points:10, desc:"今天喝夠水了嗎？" },
-  hula:          { label:"呼拉圈",       emoji:"⭕", points:20, desc:"搖 20 分鐘以上" },
-  elliptical:    { label:"橢圓機",       emoji:"🏃‍♀️", points:25, desc:"踩 20 分鐘以上" },
-  pilates:       { label:"皮拉提斯",     emoji:"🧘‍♀️", points:30, desc:"上課 30-60 分鐘" },
-  no_sugary:     { label:"不喝含糖飲料", emoji:"🚫", points:10, desc:"今天零含糖飲料！" },
-  snack_ok:      { label:"健康點心",     emoji:"🍫", points:5,  desc:"黑巧克力或希臘優格" },
+  breakfast:      { label:"早餐蛋白飲",     emoji:"🥤", points:10, desc:"喝一杯蛋白飲" },
+  lunch_protein:  { label:"午餐蛋白質",     emoji:"🥚", points:15, desc:"茶葉蛋/豆腐/毛豆/豆干" },
+  dinner_protein: { label:"晚餐有蛋白質",   emoji:"🍗", points:15, desc:"肉、豆腐、蛋都算！" },
+  dinner_veggie:  { label:"⭐ 晚餐有吃青菜", emoji:"🥦", points:10, desc:"加分！有青菜更棒" },
+  dinner_lowcarb: { label:"⭐ 晚餐少澱粉",  emoji:"🌾", points:8,  desc:"加分！沒吃飯麵" },
+  water:          { label:"喝水 1500ml",    emoji:"💧", points:10, desc:"今天喝夠水了嗎？" },
+  hula:           { label:"呼拉圈",         emoji:"⭕", points:20, desc:"搖 20 分鐘以上" },
+  elliptical:     { label:"橢圓機",         emoji:"🏃‍♀️", points:25, desc:"踩 20 分鐘以上" },
+  pilates:        { label:"皮拉提斯",       emoji:"🧘‍♀️", points:30, desc:"上課 30-60 分鐘" },
+  no_sugary:      { label:"不喝含糖飲料",   emoji:"🚫", points:10, desc:"今天零含糖飲料！" },
+  snack_ok:       { label:"健康點心",       emoji:"🍫", points:5,  desc:"黑巧克力或希臘優格" },
 };
 
 const DAYS = ["週一","週二","週三","週四","週五","週六","週日"];
@@ -314,8 +324,8 @@ const ENCOURAGEMENTS = [
 
 function getDayMissions(dayIdx) {
   if (dayIdx === 6) return ["water","no_sugary"];
-  if (dayIdx === 5) return ["breakfast","lunch_protein","water","hula","no_sugary"];
-  const base = ["breakfast","lunch_protein","dinner_veggie","water","hula","elliptical","no_sugary","snack_ok"];
+  if (dayIdx === 5) return ["breakfast","lunch_protein","dinner_protein","dinner_veggie","water","hula","no_sugary"];
+  const base = ["breakfast","lunch_protein","dinner_protein","dinner_veggie","dinner_lowcarb","water","hula","elliptical","no_sugary","snack_ok"];
   if (dayIdx === 1 || dayIdx === 4) base.push("pilates");
   return base;
 }
@@ -452,7 +462,8 @@ function render() {
     dayMissions.forEach((key, idx) => {
       const m = MISSIONS[key];
       const done = !!dayDone[key];
-      html += `<div class="mission${done ? ' done' : ''}" onclick="toggleMission('${key}')" style="animation:slideUp 0.3s ease ${idx*0.04}s both">
+      const isBonus = key === "dinner_veggie" || key === "dinner_lowcarb";
+      html += `<div class="mission${done ? ' done' : ''}${isBonus ? ' bonus' : ''}" onclick="toggleMission('${key}')" style="animation:slideUp 0.3s ease ${idx*0.04}s both">
         <div class="mission-icon">${done ? '✅' : m.emoji}</div>
         <div class="mission-info">
           <div class="mission-name">${m.label}</div>
