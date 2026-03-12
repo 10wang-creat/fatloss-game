@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="減脂冒險">
+<meta name="theme-color" content="#0f0c29">
+<title>減脂冒險</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0f0c29;
+    --bg-mid: #1a1333;
+    --bg-card: rgba(255,255,255,0.04);
+    --bg-card-done: rgba(78,205,196,0.14);
+    --border-subtle: rgba(255,255,255,0.06);
+    --border-done: rgba(78,205,196,0.3);
+    --text-primary: #e8e6f0;
+    --text-muted: #8a80a8;
+    --text-dim: #6a5f82;
+    --accent-gold: #FFD700;
+    --accent-orange: #FFA500;
+    --accent-teal: #4ECDC4;
+    --accent-blue: #45B7D1;
+    --accent-pink: #FF6B6B;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'Noto Sans TC', -apple-system, sans-serif;
+    background: linear-gradient(155deg, var(--bg-deep) 0%, var(--bg-mid) 45%, #24243e 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes encouragePop {
+    0% { transform: scale(0.8) translateY(8px); opacity: 0; }
+    60% { transform: scale(1.08) translateY(-2px); }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes ringPulse {
+    0% { box-shadow: 0 0 0 0 rgba(78,205,196,0.4); }
+    70% { box-shadow: 0 0 0 12px rgba(78,205,196,0); }
+    100% { box-shadow: 0 0 0 0 rgba(78,205,196,0); }
+  }
+  @keyframes badgeUnlock {
+    0% { transform: scale(0) rotate(-30deg); }
+    60% { transform: scale(1.2) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .header {
+    background: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(78,205,196,0.12));
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 28px 20px 22px;
+    text-align: center;
+  }
+  .header-label {
+    font-size: 12px; letter-spacing: 5px; color: var(--text-muted);
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .header-title {
+    font-size: 30px; font-weight: 900; margin-bottom: 2px;
+  }
+  .header-title .shimmer-text {
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+  }
+  .header-points {
+    font-size: 42px; font-weight: 900; color: var(--accent-gold); margin: 6px 0;
+  }
+  .header-points span { font-size: 15px; color: #999; }
+
+  .progress-wrap { max-width: 300px; margin: 0 auto; }
+  .progress-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted); margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 7px; border-radius: 4px;
+    background: rgba(255,255,255,0.07); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .streak-row { margin-top: 10px; font-size: 13px; color: var(--accent-orange); }
+
+  /* Nav */
+  .nav { display: flex; justify-content: center; gap: 7px; padding: 14px 16px 6px; }
+  .nav-btn {
+    padding: 8px 18px; border-radius: 20px; border: none; outline: none;
+    font-size: 13px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: all 0.25s;
+    color: var(--text-muted); background: var(--bg-card);
+  }
+  .nav-btn.active {
+    color: var(--bg-deep);
+    background: linear-gradient(135deg, var(--accent-teal), var(--accent-blue));
+  }
+
+  .encourage {
+    text-align: center; padding: 10px 20px; font-size: 14px;
+    color: var(--accent-teal); font-weight: 600;
+    animation: encouragePop 0.5s ease;
+  }
+
+  /* Day tabs */
+  .day-tabs {
+    display: flex; gap: 5px; padding: 0 16px; margin-bottom: 14px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .day-tab {
+    flex: 1 0 auto; min-width: 42px; padding: 8px 5px;
+    border-radius: 12px; border: none; outline: none;
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    text-align: center; cursor: pointer; transition: all 0.25s;
+    color: var(--text-muted); background: var(--bg-card);
+  }
+  .day-tab.active { font-weight: 700; color: var(--bg-deep); background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange)); }
+  .day-tab.done { color: var(--accent-teal); background: rgba(78,205,196,0.12); }
+  .day-tab .check { font-size: 9px; display: block; margin-top: 2px; }
+
+  /* Circle */
+  .circle-wrap { text-align: center; margin-bottom: 14px; }
+  .circle-outer {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 88px; height: 88px; border-radius: 50%; position: relative;
+  }
+  .circle-outer.done-all { animation: pulse 2.5s ease infinite; }
+  .circle-inner {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: var(--bg-mid);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .circle-num { font-size: 22px; font-weight: 900; }
+  .circle-label { font-size: 10px; color: var(--text-muted); }
+
+  /* Mission cards */
+  .missions { padding: 0 16px; display: flex; flex-direction: column; gap: 9px; }
+  .mission {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px; border-radius: 15px;
+    border: 1px solid var(--border-subtle); background: var(--bg-card);
+    cursor: pointer; transition: all 0.25s; user-select: none;
+    -webkit-user-select: none;
+  }
+  .mission:active { transform: scale(0.97); }
+  .mission.done {
+    background: var(--bg-card-done); border-color: var(--border-done);
+  }
+  .mission-icon {
+    width: 42px; height: 42px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0;
+    background: rgba(255,255,255,0.05);
+  }
+  .mission.done .mission-icon {
+    background: rgba(78,205,196,0.18);
+    animation: float 3s ease infinite;
+  }
+  .mission-info { flex: 1; min-width: 0; }
+  .mission-name {
+    font-weight: 700; font-size: 14px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mission.done .mission-name { text-decoration: line-through; opacity: 0.65; }
+  .mission-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .mission-pts { font-weight: 800; font-size: 14px; color: var(--accent-gold); flex-shrink: 0; }
+  .mission.done .mission-pts { color: var(--accent-teal); }
+
+  /* Week view */
+  .week-list { padding: 0 16px; }
+  .week-header { text-align: center; margin-bottom: 14px; }
+  .week-header h3 { font-size: 17px; font-weight: 700; }
+  .week-header p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .week-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 13px; margin-bottom: 7px; border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.04); background: rgba(255,255,255,0.025);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .week-row.done { background: rgba(78,205,196,0.1); border-color: rgba(78,205,196,0.2); }
+  .week-row-day { font-weight: 700; font-size: 13px; width: 34px; color: var(--text-muted); }
+  .week-row.done .week-row-day { color: var(--accent-teal); }
+  .week-row-bar { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .week-row-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .week-row-count { font-size: 12px; font-weight: 600; color: var(--text-muted); min-width: 38px; text-align: right; }
+
+  /* Shop */
+  .shop-list { padding: 0 16px; }
+  .shop-header { text-align: center; margin-bottom: 14px; }
+  .shop-header h3 { font-size: 17px; font-weight: 700; }
+  .shop-header p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .shop-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px; margin-bottom: 9px; border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.04); background: rgba(255,255,255,0.025);
+    transition: all 0.3s;
+  }
+  .shop-item.unlocked {
+    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,165,0,0.06));
+    border-color: rgba(255,215,0,0.25);
+  }
+  .shop-item.locked { opacity: 0.45; }
+  .shop-icon {
+    width: 46px; height: 46px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+    background: rgba(255,255,255,0.04);
+  }
+  .shop-item.unlocked .shop-icon { background: rgba(255,215,0,0.18); }
+  .shop-info { flex: 1; }
+  .shop-name { font-weight: 700; font-size: 14px; }
+  .shop-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .shop-pts { font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .shop-item.unlocked .shop-pts { color: var(--accent-gold); }
+  .shop-item.locked .shop-pts { color: #555; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 22px 20px 32px; }
+  .reset-btn {
+    padding: 9px 26px; border-radius: 20px; border: none; outline: none;
+    font-size: 12px; font-weight: 600; font-family: inherit;
+    color: var(--text-muted); background: var(--bg-card);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .motto {
+    margin-top: 16px; font-size: 12px; color: var(--text-dim); font-style: italic;
+  }
+
+  .confetti-piece {
+    position: fixed; top: -10px; pointer-events: none; z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// === DATA ===
+const MISSIONS = {
+  breakfast:     { label:"早餐蛋白飲",   emoji:"🥤", points:10, desc:"喝一杯蛋白飲" },
+  lunch_protein: { label:"午餐蛋白質",   emoji:"🥚", points:15, desc:"茶葉蛋/豆腐/毛豆/豆干" },
+  dinner_veggie: { label:"晚餐水煮青菜", emoji:"🥦", points:15, desc:"一大盤水煮青菜 + 豆腐/蒸蛋" },
+  water:         { label:"喝水 1500ml",  emoji:"💧", points:10, desc:"今天喝夠水了嗎？" },
+  hula:          { label:"呼拉圈",       emoji:"⭕", points:20, desc:"搖 20 分鐘以上" },
+  elliptical:    { label:"橢圓機",       emoji:"🏃‍♀️", points:25, desc:"踩 20 分鐘以上" },
+  pilates:       { label:"皮拉提斯",     emoji:"🧘‍♀️", points:30, desc:"上課 30-60 分鐘" },
+  no_sugary:     { label:"不喝含糖飲料", emoji:"🚫", points:10, desc:"今天零含糖飲料！" },
+  snack_ok:      { label:"健康點心",     emoji:"🍫", points:5,  desc:"黑巧克力或希臘優格" },
+};
+
+const DAYS = ["週一","週二","週三","週四","週五","週六","週日"];
+
+const TITLES = [
+  { min:0,   title:"減脂新手村", icon:"🌱", color:"#8BC34A" },
+  { min:50,  title:"蛋白質獵人", icon:"🥚", color:"#FF9800" },
+  { min:150, title:"蔬菜戰士",   icon:"🥦", color:"#4CAF50" },
+  { min:300, title:"呼拉圈達人", icon:"⭕", color:"#E91E63" },
+  { min:500, title:"橢圓機女王", icon:"👑", color:"#9C27B0" },
+  { min:700, title:"減脂高手",   icon:"🔥", color:"#FF5722" },
+  { min:900, title:"自律女神",   icon:"✨", color:"#FFD700" },
+];
+
+const REWARDS = [
+  { pts:100,  reward:"看一集喜歡的劇",       icon:"📺", desc:"完全無罪惡感地追劇一集！" },
+  { pts:250,  reward:"買一件新運動服",       icon:"👟", desc:"好看的運動服讓人更想動！" },
+  { pts:400,  reward:"去做一次 SPA",         icon:"💆‍♀️", desc:"放鬆身心，你值得！" },
+  { pts:600,  reward:"買一組新的蛋白粉口味", icon:"🧪", desc:"換個口味，早餐不無聊！" },
+  { pts:800,  reward:"買一件目標尺寸的衣服", icon:"👗", desc:"掛在衣櫃當動力！" },
+  { pts:1000, reward:"一日豪華度假",         icon:"🏖️", desc:"12 週終極大獎！" },
+];
+
+const ENCOURAGEMENTS = [
+  "好棒！繼續保持 💪","你好厲害！又完成一個任務！","持續就是勝利 🎉",
+  "慢慢來，比較快 ✨","今天的你比昨天更強！","每一步都算數！","不需要完美，只需要持續 🌟",
+];
+
+function getDayMissions(dayIdx) {
+  if (dayIdx === 6) return ["water","no_sugary"];
+  if (dayIdx === 5) return ["breakfast","lunch_protein","water","hula","no_sugary"];
+  const base = ["breakfast","lunch_protein","dinner_veggie","water","hula","elliptical","no_sugary","snack_ok"];
+  if (dayIdx === 1 || dayIdx === 4) base.push("pilates");
+  return base;
+}
+
+function getTitle(pts) {
+  let t = TITLES[0];
+  for (const x of TITLES) if (pts >= x.min) t = x;
+  return t;
+}
+function getNextTitle(pts) {
+  for (const x of TITLES) if (pts < x.min) return x;
+  return null;
+}
+
+// === STATE ===
+let state = loadState();
+
+function defaultState() {
+  return { currentDay:0, completed:{}, totalPoints:0, streak:0, weekComplete:false, view:"today", encouragement:"" };
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem("fatloss_game_v1");
+    if (s) return { ...defaultState(), ...JSON.parse(s) };
+  } catch(e) {}
+  return defaultState();
+}
+function saveState() {
+  try { localStorage.setItem("fatloss_game_v1", JSON.stringify(state)); } catch(e) {}
+}
+
+// === CONFETTI ===
+function spawnConfetti() {
+  const container = document.getElementById("app");
+  const colors = ["#FFD700","#FF6B6B","#4ECDC4","#45B7D1","#F7DC6F","#BB8FCE"];
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti-piece";
+    const size = 4 + Math.random() * 7;
+    el.style.left = (Math.random() * 100) + "%";
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+    el.style.borderRadius = size > 7 ? "50%" : "1px";
+    el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animation = `confettiFall ${1 + Math.random() * 1.5}s ease-in ${Math.random() * 0.4}s forwards`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+// === RENDER ===
+function render() {
+  const app = document.getElementById("app");
+  const { currentDay, completed, totalPoints, streak, weekComplete, view, encouragement } = state;
+  const dayKey = DAYS[currentDay];
+  const dayMissions = getDayMissions(currentDay);
+  const dayDone = completed[dayKey] || {};
+  const doneCount = dayMissions.filter(m => dayDone[m]).length;
+  const dayTotal = dayMissions.length;
+  const allDone = doneCount === dayTotal;
+
+  const titleInfo = getTitle(totalPoints);
+  const nextTitle = getNextTitle(totalPoints);
+  const progress = nextTitle ? ((totalPoints - titleInfo.min) / (nextTitle.min - titleInfo.min)) * 100 : 100;
+
+  let html = "";
+
+  // Header
+  html += `<div class="header">
+    <div class="header-label">✦ 減脂冒險 ✦</div>
+    <div class="header-title">
+      <span style="color:${titleInfo.color}">${titleInfo.icon}</span>
+      <span class="shimmer-text" style="background:linear-gradient(90deg,${titleInfo.color},#fff,${titleInfo.color})">${titleInfo.title}</span>
+    </div>
+    <div class="header-points">${totalPoints} <span>分</span></div>`;
+
+  if (nextTitle) {
+    html += `<div class="progress-wrap">
+      <div class="progress-labels"><span>${titleInfo.title}</span><span>${nextTitle.icon} ${nextTitle.title}（${nextTitle.min}分）</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(progress,100)}%;background:linear-gradient(90deg,${titleInfo.color},${nextTitle.color})"></div></div>
+    </div>`;
+  }
+
+  if (streak >= 2) {
+    const fires = "🔥".repeat(Math.min(streak, 5));
+    html += `<div class="streak-row">${fires} 連續 ${streak} 天全勤！</div>`;
+  }
+  html += `</div>`;
+
+  // Nav
+  html += `<div class="nav">`;
+  for (const v of ["today","week","shop"]) {
+    const label = v === "today" ? "📋 今日任務" : v === "week" ? "📅 本週總覽" : "🏪 成就商店";
+    html += `<button class="nav-btn${view === v ? " active" : ""}" onclick="switchView('${v}')">${label}</button>`;
+  }
+  html += `</div>`;
+
+  // Encouragement
+  if (encouragement && view === "today") {
+    html += `<div class="encourage" id="enc">${encouragement}</div>`;
+  }
+
+  // === TODAY ===
+  if (view === "today") {
+    html += `<div style="padding:10px 0 0">`;
+    // Day tabs
+    html += `<div class="day-tabs">`;
+    for (let i = 0; i < 7; i++) {
+      const d = DAYS[i];
+      const dc = completed[d] || {};
+      const dm = getDayMissions(i);
+      const ad = dm.every(m => dc[m]);
+      let cls = "day-tab";
+      if (i === currentDay) cls += " active";
+      else if (ad) cls += " done";
+      html += `<button class="${cls}" onclick="switchDay(${i})">${d}${ad ? '<span class="check">✅</span>' : ''}</button>`;
+    }
+    html += `</div>`;
+
+    // Circle
+    const deg = (doneCount / dayTotal) * 360;
+    const circleColor = allDone ? "var(--accent-teal)" : "var(--accent-gold)";
+    html += `<div class="circle-wrap">
+      <div class="circle-outer${allDone ? ' done-all' : ''}" style="background:conic-gradient(${circleColor} ${deg}deg, rgba(255,255,255,0.06) 0deg)">
+        <div class="circle-inner">
+          <div class="circle-num">${doneCount}/${dayTotal}</div>
+          <div class="circle-label">${allDone ? "全勤！" : "完成中"}</div>
+        </div>
+      </div>
+    </div>`;
+
+    // Missions
+    html += `<div class="missions">`;
+    dayMissions.forEach((key, idx) => {
+      const m = MISSIONS[key];
+      const done = !!dayDone[key];
+      html += `<div class="mission${done ? ' done' : ''}" onclick="toggleMission('${key}')" style="animation:slideUp 0.3s ease ${idx*0.04}s both">
+        <div class="mission-icon">${done ? '✅' : m.emoji}</div>
+        <div class="mission-info">
+          <div class="mission-name">${m.label}</div>
+          <div class="mission-desc">${m.desc}</div>
+        </div>
+        <div class="mission-pts">+${m.points}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // === WEEK ===
+  if (view === "week") {
+    html += `<div class="week-list">
+      <div class="week-header"><h3>本週進度</h3>
+      <p>${weekComplete ? "🎉 本週全勤！額外獎勵 +50 分！" : "完成每日所有任務即可獲得積分"}</p></div>`;
+    for (let i = 0; i < 7; i++) {
+      const d = DAYS[i];
+      const dc = completed[d] || {};
+      const dm = getDayMissions(i);
+      const cnt = dm.filter(m => dc[m]).length;
+      const ad = cnt === dm.length;
+      const pct = (cnt / dm.length) * 100;
+      html += `<div class="week-row${ad ? ' done' : ''}" onclick="switchDay(${i});switchView('today')">
+        <div class="week-row-day">${d}</div>
+        <div class="week-row-bar"><div class="week-row-fill" style="width:${pct}%;background:${ad ? 'var(--accent-teal)' : 'linear-gradient(90deg,var(--accent-gold),var(--accent-orange))'}"></div></div>
+        <div class="week-row-count">${cnt}/${dm.length}</div>
+        ${ad ? '<span>✅</span>' : ''}
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // === SHOP ===
+  if (view === "shop") {
+    html += `<div class="shop-list">
+      <div class="shop-header"><h3>🏪 成就獎勵</h3><p>累積分數解鎖獎勵，犒賞自己！</p></div>`;
+    REWARDS.forEach(item => {
+      const unlocked = totalPoints >= item.pts;
+      html += `<div class="shop-item ${unlocked ? 'unlocked' : 'locked'}">
+        <div class="shop-icon">${unlocked ? item.icon : '🔒'}</div>
+        <div class="shop-info"><div class="shop-name">${item.reward}</div><div class="shop-desc">${item.desc}</div></div>
+        <div class="shop-pts">${item.pts}分</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Footer
+  html += `<div class="footer">
+    <button class="reset-btn" onclick="resetWeek()">🔄 重置本週</button>
+    <div class="motto">不需要完美，只需要持續。慢慢來，比較快。</div>
+  </div>`;
+
+  app.innerHTML = html;
+}
+
+// === ACTIONS ===
+function switchView(v) { state.view = v; saveState(); render(); }
+function switchDay(i) { state.currentDay = i; saveState(); render(); }
+
+function toggleMission(key) {
+  const dayKey = DAYS[state.currentDay];
+  if (!state.completed[dayKey]) state.completed[dayKey] = {};
+  const wasDone = !!state.completed[dayKey][key];
+  const pts = MISSIONS[key].points;
+
+  state.completed[dayKey][key] = !wasDone;
+  state.totalPoints += wasDone ? -pts : pts;
+  if (state.totalPoints < 0) state.totalPoints = 0;
+
+  if (!wasDone) {
+    state.encouragement = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+
+    const dayMissions = getDayMissions(state.currentDay);
+    const dayDone = state.completed[dayKey];
+    const allDoneNow = dayMissions.every(m => dayDone[m]);
+
+    if (allDoneNow) {
+      state.streak++;
+      spawnConfetti();
+
+      const allWeekDone = DAYS.every((d, i) => {
+        const dc = state.completed[d] || {};
+        return getDayMissions(i).every(m => dc[m]);
+      });
+      if (allWeekDone && !state.weekComplete) {
+        state.weekComplete = true;
+        state.totalPoints += 50;
+      }
+    }
+  } else {
+    state.encouragement = "";
+  }
+
+  saveState();
+  render();
+}
+
+function resetWeek() {
+  if (!confirm("確定要重置本週紀錄嗎？（累積分數會保留）")) return;
+  const pts = state.totalPoints;
+  Object.assign(state, defaultState());
+  state.totalPoints = pts;
+  saveState();
+  render();
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
