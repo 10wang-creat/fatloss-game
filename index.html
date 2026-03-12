@@ -324,9 +324,8 @@ const ENCOURAGEMENTS = [
 
 function getDayMissions(dayIdx) {
   if (dayIdx === 6) return ["water","no_sugary"];
-  if (dayIdx === 5) return ["breakfast","lunch_protein","dinner_protein","dinner_veggie","water","hula","no_sugary"];
-  const base = ["breakfast","lunch_protein","dinner_protein","dinner_veggie","dinner_lowcarb","water","hula","elliptical","no_sugary","snack_ok"];
-  if (dayIdx === 1 || dayIdx === 4) base.push("pilates");
+  if (dayIdx === 5) return ["breakfast","lunch_protein","dinner_protein","dinner_veggie","water","hula","pilates","no_sugary"];
+  const base = ["breakfast","lunch_protein","dinner_protein","dinner_veggie","dinner_lowcarb","water","hula","elliptical","pilates","no_sugary","snack_ok"];
   return base;
 }
 
